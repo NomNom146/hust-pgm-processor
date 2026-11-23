@@ -3,23 +3,73 @@
 #include "pgm.h"
 
 unsigned char** pgm_alloc_pixels(int width, int height) {
-    (void)width; (void)height;
-    // TODO (TV1): Cấp phát mảng height con trỏ hàng, sau đó cấp phát width byte cho từng hàng
-    return NULL;
+    if (width <= 0 || height <= 0) {
+        return NULL;
+    }
+
+    // Cấp phát mảng con trỏ quản lý từng hàng
+    unsigned char **pixels = (unsigned char **)malloc(height * sizeof(unsigned char *));
+    if (pixels == NULL) {
+        return NULL;
+    }
+
+    // Cấp phát từng hàng (dùng calloc để khởi tạo mọi pixel bằng 0)
+    for (int i = 0; i < height; i++) {
+        pixels[i] = (unsigned char *)calloc(width, sizeof(unsigned char));
+        if (pixels[i] == NULL) {
+            // Rollback: giải phóng các hàng đã cấp phát trước đó nếu thiếu RAM
+            for (int j = 0; j < i; j++) {
+                free(pixels[j]);
+            }
+            free(pixels);
+            return NULL;
+        }
+    }
+
+    return pixels;
 }
 
 void pgm_free_pixels(unsigned char **pixels, int height) {
-    (void)pixels; (void)height;
-    // TODO (TV1): Giải phóng từng hàng trước rồi mới giải phóng mảng con trỏ chính
+    if (pixels == NULL) {
+        return;
+    }
+
+    for (int i = 0; i < height; i++) {
+        free(pixels[i]);
+    }
+    free(pixels);
 }
 
 PGMImage* pgm_create(int width, int height, int max_val, const char *magic) {
-    (void)width; (void)height; (void)max_val; (void)magic;
-    // TODO (TV1): Cấp phát struct PGMImage và gọi pgm_alloc_pixels
-    return NULL;
+    if (width <= 0 || height <= 0 || max_val <= 0 || max_val > 255 || magic == NULL) {
+        return NULL;
+    }
+
+    PGMImage *img = (PGMImage *)malloc(sizeof(PGMImage));
+    if (img == NULL) {
+        return NULL;
+    }
+
+    img->pixels = pgm_alloc_pixels(width, height);
+    if (img->pixels == NULL) {
+        free(img);
+        return NULL;
+    }
+
+    img->width = width;
+    img->height = height;
+    img->max_val = max_val;
+    strncpy(img->magic, magic, 2);
+    img->magic[2] = '\0';
+
+    return img;
 }
 
 void pgm_free(PGMImage *img) {
-    (void)img;
-    // TODO (TV1): Gọi pgm_free_pixels và giải phóng img
+    if (img == NULL) {
+        return;
+    }
+
+    pgm_free_pixels(img->pixels, img->height);
+    free(img);
 }
