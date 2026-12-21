@@ -3,20 +3,28 @@
 Chuong trinh C xu ly anh xam dinh dang PGM (`P2` ASCII va `P5` nhi phan).
 
 ## Thanh vien nhom
-- Đào Hải Nam - 202616195 (`memory.c`, `main.c`, quan ly repo)
-- Phan Văn Thịnh - 202620045 (`io.c`)
-- Hoàng Trung Hiếu - 202611669 (`transform.c`)
-- Đỗ Văn Hải - 202614770 (test / tai lieu)
+- Đào Hải Nam - 202616195 (`memory.c`, `Makefile`, quan ly repo, tich hop `main.c` CLI, sua loi & test)
+- Phan Văn Thịnh - 202620045 (`io.c`, test)
+- Hoàng Trung Hiếu - 202611669 (`transform.c`, test)
+- Đỗ Văn Hải - 202614770 (`main.c` giao dien menu, `tools/gen_samples.c`, anh mau, tai lieu)
 
 ## Bien dich
 - Windows (MinGW / MSYS2): `mingw32-make clean && mingw32-make`
 - Linux / macOS: `make clean && make`
-- Hoac truc tiep: `gcc -Wall -Wextra -g -Iinclude src/*.c -o pgm_tool.exe -lm`
+- Hoac truc tiep: `gcc -Wall -Wextra -g -Iinclude src/*.c -o pgm_tool -lm`
 
 ## Su dung
+Chay khong tham so de mo **giao dien menu tuong tac** (ho tro chon luu `P2` / `P5`):
+```text
+./pgm_tool
+```
+
+Hoac chay bang **dong lenh (CLI)**:
 ```text
 ./pgm_tool <input.pgm> <output.pgm> <op> [tham_so]
 ```
+
+
 
 Cac phep bien doi `<op>`:
 - `flip-h` : lat ngang
