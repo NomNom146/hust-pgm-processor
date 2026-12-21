@@ -1,56 +1,133 @@
+#include <math.h>
 #include <stdlib.h>
 #include "transform.h"
 
+static int valid(const PGMImage *img) {
+    if (!img || !img->pixels || img->width <= 0 || img->height <= 0) return 0;
+    for (int r = 0; r < img->height; r++)
+        if (!img->pixels[r]) return 0;
+    return 1;
+}
+
+static unsigned char clamp(double v) {
+    return (unsigned char)(v < 0 ? 0 : (v > 255 ? 255 : v + 0.5));
+}
+
+static int rotate_90(PGMImage *img, int cw) {
+    if (!valid(img)) return -1;
+    int w = img->width, h = img->height;
+    unsigned char **dst = pgm_alloc_pixels(h, w);
+    if (!dst) return -1;
+
+    for (int r = 0; r < h; r++)
+        for (int c = 0; c < w; c++)
+            if (cw) dst[c][h - 1 - r] = img->pixels[r][c];
+            else    dst[w - 1 - c][r] = img->pixels[r][c];
+
+    pgm_free_pixels(img->pixels, h);
+    img->pixels = dst;
+    img->width = h;
+    img->height = w;
+    return 0;
+}
+
 int pgm_flip_horizontal(PGMImage *img) {
-    (void)img;
-    // TODO (TV3): Lật ảnh theo trục ngang
+    if (!valid(img)) return -1;
+    for (int r = 0; r < img->height; r++)
+        for (int c = 0; c < img->width / 2; c++) {
+            int o = img->width - 1 - c;
+            unsigned char t = img->pixels[r][c];
+            img->pixels[r][c] = img->pixels[r][o];
+            img->pixels[r][o] = t;
+        }
     return 0;
 }
 
 int pgm_flip_vertical(PGMImage *img) {
-    (void)img;
-    // TODO (TV3): Lật ảnh theo trục dọc
+    if (!valid(img)) return -1;
+    for (int r = 0; r < img->height / 2; r++) {
+        int o = img->height - 1 - r;
+        for (int c = 0; c < img->width; c++) {
+            unsigned char t = img->pixels[r][c];
+            img->pixels[r][c] = img->pixels[o][c];
+            img->pixels[o][c] = t;
+        }
+    }
     return 0;
 }
 
-int pgm_rotate_90_cw(PGMImage *img) {
-    (void)img;
-    // TODO (TV3): Xoay 90 độ cùng chiều kim đồng hồ (cấp phát ma trận mới height x width)
-    return 0;
-}
-
-int pgm_rotate_90_ccw(PGMImage *img) {
-    (void)img;
-    // TODO (TV3): Xoay 90 độ ngược chiều kim đồng hồ (cấp phát ma trận mới height x width)
-    return 0;
-}
+int pgm_rotate_90_cw(PGMImage *img)  { return rotate_90(img, 1); }
+int pgm_rotate_90_ccw(PGMImage *img) { return rotate_90(img, 0); }
 
 int pgm_invert(PGMImage *img) {
-    (void)img;
-    // TODO (TV3): Đảo màu 255 - pixel
+    if (!valid(img)) return -1;
+    for (int r = 0; r < img->height; r++)
+        for (int c = 0; c < img->width; c++)
+            img->pixels[r][c] = (unsigned char)(255 - img->pixels[r][c]);
     return 0;
 }
 
 int pgm_adjust_brightness(PGMImage *img, int delta) {
-    (void)img; (void)delta;
-    // TODO (TV3): Cộng delta và ép giá trị về đoạn [0, 255]
+    if (!valid(img)) return -1;
+    for (int r = 0; r < img->height; r++)
+        for (int c = 0; c < img->width; c++)
+            img->pixels[r][c] = clamp(img->pixels[r][c] + (double)delta);
     return 0;
 }
 
 int pgm_adjust_contrast(PGMImage *img, double factor) {
-    (void)img; (void)factor;
-    // TODO (TV3): Nhân hệ số tương phản quanh mức 128 và ép về [0, 255]
+    if (!valid(img) || !isfinite(factor)) return -1;
+    for (int r = 0; r < img->height; r++)
+        for (int c = 0; c < img->width; c++)
+            img->pixels[r][c] = clamp(128.0 + factor * (img->pixels[r][c] - 128.0));
     return 0;
 }
 
 int pgm_box_blur(PGMImage *img) {
-    (void)img;
-    // TODO (Nâng cao): Làm mờ bằng nhân chập ma trận 3x3
+    if (!valid(img)) return -1;
+    int w = img->width, h = img->height;
+    unsigned char **dst = pgm_alloc_pixels(w, h);
+    if (!dst) return -1;
+
+    for (int r = 0; r < h; r++)
+        for (int c = 0; c < w; c++) {
+            int sum = 0, cnt = 0;
+            for (int dr = -1; dr <= 1; dr++)
+                for (int dc = -1; dc <= 1; dc++) {
+                    int nr = r + dr, nc = c + dc;
+                    if (nr >= 0 && nr < h && nc >= 0 && nc < w) {
+                        sum += img->pixels[nr][nc];
+                        cnt++;
+                    }
+                }
+            dst[r][c] = (unsigned char)((sum + cnt / 2) / cnt);
+        }
+
+    pgm_free_pixels(img->pixels, h);
+    img->pixels = dst;
     return 0;
 }
 
 int pgm_sobel_edge(PGMImage *img) {
-    (void)img;
-    // TODO (Nâng cao): Phát hiện biên cạnh Sobel
+    if (!valid(img)) return -1;
+    int w = img->width, h = img->height;
+    unsigned char **p = img->pixels, **dst = pgm_alloc_pixels(w, h);
+    if (!dst) return -1;
+
+    for (int r = 0; r < h; r++)
+        for (int c = 0; c < w; c++) {
+            if (r == 0 || r == h - 1 || c == 0 || c == w - 1) {
+                dst[r][c] = 0;
+            } else {
+                int gx = (p[r-1][c+1] + 2*p[r][c+1] + p[r+1][c+1])
+                       - (p[r-1][c-1] + 2*p[r][c-1] + p[r+1][c-1]);
+                int gy = (p[r+1][c-1] + 2*p[r+1][c] + p[r+1][c+1])
+                       - (p[r-1][c-1] + 2*p[r-1][c] + p[r-1][c+1]);
+                dst[r][c] = clamp(sqrt((double)(gx * gx + gy * gy)));
+            }
+        }
+
+    pgm_free_pixels(p, h);
+    img->pixels = dst;
     return 0;
 }
