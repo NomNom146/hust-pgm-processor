@@ -2,5 +2,7 @@
 *.o
 *.out
 pgm_tool
+out_*.pgm
 *.out.pgm
+*.zip
 .vscode/
