@@ -4,14 +4,11 @@
 
 unsigned char** pgm_alloc_pixels (int width, int height) {
     if (width <= 0 || height <= 0)  return NULL;
-    // Cấp phát mảng con trỏ quản lý từng hàng
     unsigned char **pixels = (unsigned char **) malloc (height * sizeof (unsigned char *));
     if (pixels == NULL)  return NULL;
-    // Cấp phát từng hàng (dùng calloc để khởi tạo mọi pixel bằng 0)
     for (int i = 0; i < height; i++) {
         pixels[i] = (unsigned char *) calloc (width, sizeof(unsigned char));
         if (pixels[i] == NULL) {
-            // Rollback: giải phóng các hàng đã cấp phát trước đó nếu thiếu RAM
             for (int j = 0; j < i; j++) free (pixels[j]);
             free (pixels);
             return NULL;
