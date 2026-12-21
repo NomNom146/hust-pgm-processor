@@ -2,18 +2,18 @@
 
 Chuong trinh C xu ly anh xam dinh dang PGM (`P2` ASCII va `P5` nhi phan).
 
-## Thanh vien nhom
+## Thành viên nhóm
 - Đào Hải Nam - 202616195 (`memory.c`, `Makefile`, quan ly repo, tich hop `main.c` CLI, sua loi & test)
 - Phan Văn Thịnh - 202620045 (`io.c`, test)
 - Hoàng Trung Hiếu - 202611669 (`transform.c`, test)
 - Đỗ Văn Hải - 202614770 (`main.c` giao dien menu, `tools/gen_samples.c`, anh mau, tai lieu)
 
-## Bien dich
+## Biên dịch
 - Windows (MinGW / MSYS2): `mingw32-make clean && mingw32-make`
 - Linux / macOS: `make clean && make`
 - Hoac truc tiep: `gcc -Wall -Wextra -g -Iinclude src/*.c -o pgm_tool -lm`
 
-## Su dung
+## Cách sử dụng
 Chay khong tham so de mo **giao dien menu tuong tac** (ho tro chon luu `P2` / `P5`):
 ```text
 ./pgm_tool
